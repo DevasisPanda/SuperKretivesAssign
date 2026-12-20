@@ -52,6 +52,26 @@ class EvidenceTests(unittest.IsolatedAsyncioTestCase):
             self.assertNotIn(4, {item["index"] for item in preview["order"]})
             self.assertNotIn(7, {item["index"] for item in preview["order"]})
 
+    async def test_explicit_experience_denials_after_skill(self):
+        claims = [
+            "Docker: no experience. Other responsibilities: office administration.",
+            "Docker — no hands-on experience. Other responsibilities: office administration.",
+            "Docker (without prior experience). Other responsibilities: office administration.",
+            "Docker: zero experience. Other responsibilities: office administration.",
+            "Docker: N/A\nOther responsibilities: office administration.",
+            "Deployed a service with Docker and no downtime.",
+            "Docker: no experience\nDeployed a service with Docker for a customer.",
+        ]
+        documents = prepare([(f"{i}.txt", claim.encode("utf-8")) for i, claim in enumerate(claims)])
+        result = await review(ROLE, documents, Adapter("fixture"))
+        rows = {row["index"]: row for row in result["results"]}
+        for i in range(5):
+            self.assertEqual(rows[i]["score"], 0, claims[i])
+            self.assertEqual(rows[i]["matches"][2]["state"], "unknown", claims[i])
+        self.assertEqual(rows[5]["score"], 20)
+        self.assertEqual(rows[5]["matches"][2]["state"], "demonstrated")
+        self.assertEqual(rows[6], {"index": 6, "status": "manual", "reason": "content_review"})
+
     async def test_policy_and_provider_input_are_isolated(self):
         data = [
             ("original.pdf", b"%PDF-1.7\nmalformed and unapproved"),

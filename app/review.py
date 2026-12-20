@@ -38,6 +38,17 @@ _NEGATION = re.compile(
     r"hasn't|hasn’t|wasn't|wasn’t|can't|can’t)\b",
     re.IGNORECASE,
 )
+_EXPERIENCE_DENIAL = re.compile(
+    r"\b(?:no|zero|without)\s+"
+    r"(?:(?:prior|previous|professional|commercial|relevant|direct|practical|"
+    r"hands-on|work|real-world|production|formal|working)\s+){0,4}"
+    r"(?:experience|knowledge|familiarity|proficiency|training|exposure|skills?|practice)\b",
+    re.IGNORECASE,
+)
+_NOT_APPLICABLE = re.compile(
+    r"(?:[:\-\u2013\u2014(])\s*(?:none|n/a|not applicable)\s*[).]?\s*$",
+    re.IGNORECASE,
+)
 _ASPIRATION = re.compile(
     r"\b(?:want(?:s)? to|plan(?:s|ned)? to|planning to|interested in|"
     r"would like to|willing to|hope to|aspiring|learning to|will learn|"
@@ -158,6 +169,11 @@ def _state(passage: Passage, criterion: dict) -> tuple[str, bool]:
         return "unknown", False
     if _REQUIREMENT.search(text) or _DENIED_ATTRIBUTION.search(text):
         return "unknown", False
+    if _NOT_APPLICABLE.search(text):
+        return "unknown", True
+    # Keep an attached qualifier such as "Docker — no hands-on experience"
+    # with its skill. The other clause boundaries still separate unrelated work.
+    text = re.sub(r"\s*[\u2013\u2014]\s*(?=" + _EXPERIENCE_DENIAL.pattern + r")", ": ", text)
     # Do not join words from separate clauses to construct a project.
     clauses = [clause.strip() for clause in _CLAUSE_SPLIT.split(text)]
     choices: set[str] = set()
@@ -166,6 +182,9 @@ def _state(passage: Passage, criterion: dict) -> tuple[str, bool]:
         if not _supports(clause, criterion["terms"]):
             continue
         if _OTHER_ACTOR.search(clause) or _ASPIRATION.search(clause):
+            continue
+        if _EXPERIENCE_DENIAL.search(clause):
+            negative = True
             continue
         term_positions = [
             m.start()
