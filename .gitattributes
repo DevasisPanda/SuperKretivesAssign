@@ -1,0 +1,9 @@
+# The binary parser allowlist uses exact bundled bytes.
+demo-data/resumes/* -text
+*.pdf binary
+*.docx binary
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.yaml text eol=lf

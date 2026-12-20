@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Rolewise · Evidence-led recruiting</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="topbar">
+    <a class="brand" href="#workspace" aria-label="Rolewise workspace"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>rolewise<span class="brand-period">.</span></a>
+    <div class="head-actions">
+      <span id="mode" class="mode"><i></i>Connecting</span>
+      <button type="button" class="ghost reset" data-testid="reset">Reset workspace <span aria-hidden="true">↻</span></button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-title">WORKSPACE</div>
+      <nav class="workflow">
+        <button class="nav-item active" id="nav-role" type="button" data-view="role" aria-current="step"><span class="step-num">01</span><span><b>Define the role</b><small>Job brief &amp; rubric</small></span></button>
+        <button class="nav-item" id="nav-review" type="button" data-view="review" disabled><span class="step-num">02</span><span><b>Review resumes</b><small>Compare evidence</small></span></button>
+        <button class="nav-item" id="nav-post" type="button" data-view="post" disabled><span class="step-num">03</span><span><b>Publish the role</b><small>Post &amp; distribution</small></span></button>
+      </nav>
+      <div class="rail-role" id="rail-role" hidden><div class="rail-label">APPROVED ROLE</div><strong id="rail-title"></strong><small id="rail-summary"></small></div>
+      <div class="rail-note">
+        <span class="rail-shield">✓</span>
+        <strong>Evidence before decisions.</strong>
+        <p>Review each claim at its source. Your human judgment stays in control.</p>
+      </div>
+    </aside>
+    <main class="workspace" id="workspace" tabindex="-1">
+      <section class="view" id="role-view" aria-labelledby="role-heading">
+        <div class="eyebrow">Recruiting workspace <span class="divider"></span> ROLE DEFINITION</div>
+        <div class="page-heading">
+          <div><h1 id="role-heading">Start with the role.</h1><p>Turn a job description into a focused, reviewable hiring rubric.</p></div>
+          <button type="button" class="ghost sample-button" id="load-sample"><span aria-hidden="true">✦</span> Try example</button>
+        </div>
+        <div class="stage-grid">
+          <div class="panel briefing">
+            <div class="panel-heading"><h2>Job description</h2><span class="meta"><span id="jd-count">0</span> / 8,000</span></div>
+            <label class="sr-only" for="jd">Job description</label>
+            <textarea id="jd" data-testid="jd" rows="12" maxlength="8000" placeholder="Paste your job description here. Include responsibilities, required skills, and preferred experience…"></textarea>
+            <div class="consent-line"><label><input type="checkbox" data-testid="consent" id="consent"><span>I am using synthetic demo data only. The job description, approved labels and masked passages may be processed by an AI provider.</span></label></div>
+            <div class="action-row">
+              <button type="button" class="primary" id="extract" data-testid="extract">Extract hiring rubric <span aria-hidden="true">→</span></button>
+              <button type="button" class="text-button" id="manual-role">Enter manually</button>
+            </div>
+            <p class="error" id="draft-error" role="alert" hidden></p>
+          </div>
+          <div class="panel plan">
+            <p class="plan-label">The review process</p>
+            <h2>Know what you’re looking for.</h2>
+            <div class="plan-list">
+              <div><span class="plan-number">01</span><div><b>Agree on criteria</b><p>Set essential and preferred skills, with terms you can verify.</p></div></div>
+              <div><span class="plan-number">02</span><div><b>Compare actual evidence</b><p>See demonstrated work, mentions and gaps across each resume.</p></div></div>
+              <div><span class="plan-number">03</span><div><b>Choose the next step</b><p>Inspect original claims, shortlist manually, and compose a job post.</p></div></div>
+            </div>
+            <div class="plan-footer"><span class="status-icon">•</span> No scores or rankings are generated until you approve a rubric.</div>
+          </div>
+        </div>
+        <div class="panel role-editor" id="role-editor" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">Review before screening</p><h2>Confirm your hiring rubric</h2></div><span id="approved-badge" class="status-badge" hidden>Approved</span></div>
+          <p class="muted">Check each fact against the brief. Prioritize skills and edit the evidence terms where necessary.</p>
+          <div class="fields" id="role-fields"></div>
+          <label class="field stacked">Responsibilities <span class="field-hint">One per line</span><textarea id="responsibilities" rows="3" placeholder="Describe core responsibilities"></textarea></label>
+          <div class="subheading"><div><h3>Evidence criteria</h3><p>At least one required criterion. Use specific, job-relevant terms.</p></div><button class="ghost" id="add-criterion" type="button">+ Add criterion</button></div>
+          <div class="criteria" id="criteria"></div>
+          <p id="role-error" class="error" role="alert" hidden></p>
+          <div class="role-approval"><p class="muted">Your approved terms and priorities control the evidence coverage calculation.</p><button type="button" class="primary" data-testid="approve" id="approve">Approve &amp; continue <span aria-hidden="true">→</span></button></div>
+        </div>
+      </section>
+      <section class="view" id="review-view" aria-labelledby="review-heading" hidden>
+        <div class="eyebrow">Recruiting workspace <span class="divider"></span> EVIDENCE REVIEW</div>
+        <div class="page-heading">
+          <div><h1 id="review-heading">Review resumes.</h1><p id="review-description">Compare applicants against your approved role.</p></div>
+          <button type="button" class="ghost" id="edit-role">Edit role</button>
+        </div>
+        <div class="panel upload-panel">
+          <div class="panel-heading"><h2>Candidate documents</h2><button class="text-button" id="sample-files" type="button">Use sample resumes</button></div>
+          <div class="drop-zone" id="drop-zone"><label for="files"><span class="upload-mark" aria-hidden="true">↑</span><b>Choose resume files</b><small>or drop files here • 10 files, 2 MiB each</small><span class="upload-btn">Browse files</span></label><input class="file-input" type="file" id="files" data-testid="files" accept=".txt,.pdf,.docx" multiple></div>
+          <p class="help">Use synthetic TXT files or the bundled PDF and DOCX samples. Unsupported binary files require manual review.</p>
+          <div id="file-list" class="file-list" aria-live="polite"></div>
+          <div class="action-row upload-actions"><button id="screen" data-testid="screen" type="button" class="primary" disabled>Review resumes <span aria-hidden="true">→</span></button><button id="clear-files" class="text-button" type="button" disabled>Clear files</button></div>
+          <p class="error" id="screen-error" role="alert" hidden></p>
+          <p class="loading-message" id="screen-loading" role="status" hidden><span class="spinner"></span><span id="screen-loading-message">Reviewing documents…</span></p>
+        </div>
+        <div class="results-section" id="results-section" hidden>
+          <div class="section-heading"><div><div class="eyebrow">APPROVED RUBRIC</div><h2>Evidence comparison</h2><p>Compare the source behind every claim.</p></div><div class="result-actions"><button type="button" id="copy-shortlist" class="ghost" disabled>Copy shortlist</button></div></div>
+          <div class="summary-strip" id="summary-strip"></div>
+          <div class="panel comparison" id="comparison">
+            <div id="comparison-controls">
+              <div class="comparison-top"><div><h3>Focus on a criterion</h3><div class="criterion-buttons" id="compare-criteria"></div></div><button type="button" class="secondary" data-testid="preview" id="preview">Preview as sole requirement</button></div>
+              <p class="compare-note" id="comparison-note" role="status"></p>
+              <div class="table-header result-grid"><span id="order-heading">Order</span><span>Applicant</span><span id="coverage-heading">Coverage</span><span>Evidence</span><span id="source-heading">Supporting passage</span><span>Inspect</span></div>
+            </div>
+            <div id="results-list"></div>
+            <p class="comparison-footer" id="comparison-footer">Required skills count twice. A mention earns half credit. All evidence is self-reported.</p>
+          </div>
+          <div class="panel issues" id="issues" hidden><div class="panel-heading"><h3>Manual review <span class="subcount" id="issue-count"></span></h3><p class="muted">These files have no coverage score.</p></div><div id="issue-list"></div></div>
+          <div class="review-footer"><div><h3>Ready for the next step?</h3><p>Generate a post and platform recommendations from your approved role.</p></div><button class="primary" type="button" id="posting" data-testid="posting">Create job post <span aria-hidden="true">→</span></button></div>
+        </div>
+      </section>
+      <section class="view" id="post-view" aria-labelledby="posting-heading" hidden>
+        <div class="eyebrow">Recruiting workspace <span class="divider"></span> ROLE DISTRIBUTION</div>
+        <div class="page-heading"><div><h1 id="posting-heading">Publish with confidence.</h1><p>Generate clear, factual copy from your approved role and find its audience.</p></div><button class="ghost" id="back-review" type="button">← Back to review</button></div>
+        <div class="posting-grid">
+          <div class="panel post-editor">
+            <div class="panel-heading"><h2>Job post</h2><span id="post-badge" class="status-badge" hidden></span></div>
+            <p class="muted">Edit the generated text before sharing it.</p>
+            <div id="post-empty" class="empty-state"><h3>Start with the approved role.</h3><p>Your company facts, responsibilities and criteria will become a ready-to-edit post.</p></div>
+            <label class="sr-only" for="post-text">Job post text</label><textarea id="post-text" data-testid="post-text" rows="18" hidden></textarea>
+            <p id="post-missing" class="notice" hidden></p>
+            <p id="post-error" class="error" role="alert" hidden></p>
+            <div class="action-row"><button id="generate-post" class="primary" type="button">Generate job post <span aria-hidden="true">→</span></button><button id="copy-post" class="ghost" type="button" disabled>Copy post</button></div>
+          </div>
+          <div class="panel platforms"><div class="panel-heading"><div><p class="eyebrow">YOUR AUDIENCE</p><h2>Where to post</h2></div></div><p class="muted">Role-specific recommendations, with a reason for each.</p><div class="platform-list" id="platform-list"><p class="empty-platforms">Generate a job post to see suggested platforms.</p></div></div>
+        </div>
+      </section>
+      <footer class="workspace-footer"><span>Rolewise · Synthetic-data demo</span><span>Human review required for hiring decisions.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

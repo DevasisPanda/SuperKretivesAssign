@@ -1,0 +1,56 @@
+{
+  "title": "Backend Engineer",
+  "company": "Orbit Works",
+  "location": "India",
+  "work_mode": "remote",
+  "employment_type": "Full-time",
+  "apply": "https://jobs.example.org/backend",
+  "compensation": null,
+  "family": "technical",
+  "startup": true,
+  "responsibilities": [
+    "Build order services.",
+    "Improve database performance."
+  ],
+  "criteria": [
+    {
+      "id": "c1",
+      "label": "Python API development",
+      "priority": "required",
+      "terms": [
+        [
+          "Python"
+        ],
+        [
+          "API",
+          "APIs"
+        ]
+      ]
+    },
+    {
+      "id": "c2",
+      "label": "PostgreSQL query optimization",
+      "priority": "required",
+      "terms": [
+        [
+          "PostgreSQL",
+          "Postgres"
+        ],
+        [
+          "query",
+          "queries"
+        ]
+      ]
+    },
+    {
+      "id": "c3",
+      "label": "Docker deployments",
+      "priority": "preferred",
+      "terms": [
+        [
+          "Docker"
+        ]
+      ]
+    }
+  ]
+}

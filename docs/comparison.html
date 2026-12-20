@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Evidence comparison · Offline design example</title>
+<style>
+:root{font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:#1b2931;background:#f6f7f5;--line:#dce2e0;--accent:#2149a4;--mute:#52626d;--ink:#17262f}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,select{font:inherit;color:inherit}button,summary{cursor:pointer}button{background:none;border:0;padding:0}
+button:focus-visible,summary:focus-visible{outline:3px solid #2366db;outline-offset:4px}button:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);background:white}.wrap{width:min(1130px,92vw);margin:auto}
+header .wrap,.brand,.info,.intro,.controls,.switch,.actions,summary{display:flex;align-items:center;gap:14px}
+header .wrap{min-height:60px;justify-content:space-between}.brand{font-weight:700;gap:10px;font-size:17px;letter-spacing:-.35px}
+.info{font-size:13px;color:var(--mute)}#reset{border-left:1px solid var(--line);padding:4px 0 4px 18px;color:var(--accent);font-weight:600}
+main.wrap{padding:32px 0 48px}.intro{justify-content:space-between;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:clamp(29px,3vw,37px);font-weight:650;letter-spacing:-1.25px;line-height:1.2;margin-bottom:5px}
+.sub{font-size:14px;color:var(--mute)}.counts{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}.counts b{color:var(--ink)}.dot{padding:0 7px;color:#829099}
+.sheet,details{border:1px solid #d4dcda;background:white;border-radius:12px;overflow:hidden}
+.controls{padding:20px 22px 16px;flex-wrap:wrap;justify-content:space-between;align-items:flex-end}
+h2{font-size:16px;font-weight:650;letter-spacing:-.25px;margin-bottom:12px}.switch{gap:8px;flex-wrap:wrap}
+.switch button{display:flex;align-items:center;gap:9px;padding:11px 14px;font-size:14px;font-weight:600;border:1px solid #c8d2d5;border-radius:7px;line-height:20px}
+.switch small{font-weight:400;font-size:12px;color:var(--mute)}.switch [aria-pressed="true"]{border-color:var(--accent);color:#153c94;background:#eef4ff;box-shadow:0 0 0 .5px var(--accent)}
+#mode{font-weight:600;line-height:20px;background:#204ba8;color:white;font-size:14px;padding:12px 16px;border-radius:7px}
+#mode:hover{background:#103b90;text-decoration:none}.note{padding:0 22px 18px;font-size:14px;color:var(--mute)}
+.preview .note{background:#eaf1ff;color:#1c418c;border-top:1px solid #c9d9f7;padding:12px 22px}.preview #mode{background:#193452}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:15px 13px;border-top:1px solid var(--line)}th:first-child,td:first-child{padding-left:22px}td:last-child,th:last-child{padding-right:22px}
+thead th{background:#f5f7f7;font-size:12px;font-weight:600;color:var(--mute);padding-block:10px}
+tbody tr:hover{background:#f9fbff}td{vertical-align:middle}.rank,.coverage{white-space:nowrap;font-weight:600;width:11%}
+.who{width:17%}.who strong{display:block;font-weight:650;font-size:15px}small{font-size:12px;font-weight:400;color:var(--mute)}
+.previous{font-weight:400;color:#5d6971;margin-right:6px}.previous::after{content:" →";color:#657686}
+.up{color:#006951}.down{color:#8c5105}.kind{width:16%}.label{font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.label:before{content:"";display:inline-block;width:9px;height:9px;background:currentColor;border-radius:50%}
+.demonstrated{color:#006951}.mentioned{color:#935207}.mentioned:before{border-radius:1px;transform:rotate(45deg);height:8px;width:8px}
+.unknown{color:#596671}.unknown:before{box-shadow:inset 0 0 0 1.5px currentColor;background:none}
+.quote small{display:block;margin-top:3px}.quote{line-height:1.45}.quote em{font-style:normal;color:#5c6a74}
+mark{background:#fff0b5;color:inherit;border-radius:2px;padding:1px 0}
+.foot{font-size:13px;color:var(--mute);padding:13px 22px;border-top:1px solid var(--line)}
+details{margin-top:16px;font-size:14px}summary{padding:16px 22px;font-weight:600;list-style:none;gap:10px;flex-wrap:wrap}summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border:solid #51636a;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:3px}
+details[open] summary::before{transform:rotate(45deg) translateY(-2px)}
+summary span{font-weight:400;color:var(--mute);font-size:13px}details p{padding:11px 22px;border-top:1px solid var(--line)}details b{margin-right:8px;font-weight:600}
+footer{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:780px){
+header .wrap{min-height:64px}.brand{font-size:15px}.info{font-size:12px;gap:9px}.info span{width:88px;line-height:1.25}#reset{padding-left:8px;min-height:40px}
+main.wrap{padding:23px 0}.intro{gap:10px;margin-bottom:18px}.controls{display:block;padding:16px 14px 12px}
+.switch{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.switch button{font-size:13px;display:block;padding:7px 1px}.switch small{font-size:11px;display:block}
+#mode{margin-top:13px;width:100%}.note,.preview .note,.foot{padding-left:14px;padding-right:14px;font-size:13px}
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}table,tbody{display:block}
+tbody tr{border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:start;padding:15px 14px}
+td,td:first-child,td:last-child{padding:0;border:0;width:auto!important}.rank{color:var(--mute)}.who strong{font-size:14px}
+.kind,.quote{grid-column:1/-1}.coverage{text-align:right}.foot{line-height:1.45}summary,details p{padding:13px 14px}summary{gap:6px}summary span{flex-basis:100%}
+}
+@media(max-width:370px){.brand svg{display:none}.wrap{width:95vw}.switch button{font-size:12px}.previous{margin-right:3px}.who small{font-size:11px}tbody tr{gap:5px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#204ba8"/><path d="M6 7h14M6 13h8M6 19h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="m15 18 2.5 2L22 14" fill="none" stroke="#baf7de" stroke-width="2" stroke-linejoin="round"/></svg>Evidence review</div>
+<div class="info"><span>Offline example · Synthetic data</span><button id="reset">Reset</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>Backend Engineer</h1><p class="sub">Orbit Works <span class="dot">/</span> Remote within India <span class="dot">/</span> <span style="white-space:nowrap">Full-time</span></p></div>
+<p class="counts"><b>7</b> uploads <span class="dot">·</span> <b>4</b> reviewed <span class="dot">·</span> <b>3</b> unscored</p></div>
+<section class="sheet" aria-labelledby="heading">
+<div class="controls"><div><h2 id="heading">Compare evidence by requirement</h2>
+<div class="switch" role="group" aria-label="Requirement to inspect">
+<button data-id="c1" aria-pressed="false">Python APIs <small>Required</small></button>
+<button data-id="c2" aria-pressed="true">PostgreSQL <small>Required</small></button>
+<button data-id="c3" aria-pressed="false">Docker <small>Preferred</small></button>
+</div></div>
+<button id="mode">Preview as sole requirement</button></div>
+<p class="note" id="note" aria-live="polite"></p>
+<table aria-label="Resume evidence by applicant"><thead><tr><th id="rank">Order</th><th>Applicant</th><th id="score">Coverage</th><th>Evidence</th><th id="source">Source passage</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="foot" id="explanation"></div>
+</section>
+<details id="issues"><summary>3 unscored files <span>1 duplicate · 1 unreadable · 1 needs a content check</span></summary>
+<p><b>04 · Duplicate</b> The bytes match file 01. Only the first copy counts.</p>
+<p><b>05 · No readable text</b> Ask for a text version or review the original separately.</p>
+<p><b>06 · Content check</b> The document includes a direction to the reviewer. Check the source manually before drawing conclusions.</p>
+</details>
+<footer>Try Docker, then preview it as the only required skill. All results are illustrative. Claims are self-reported and need human review.</footer>
+<noscript>Enable JavaScript to explore this offline comparison.</noscript>
+</main>
+<script type="application/json" id="example">
+{"results":[{"index":0,"status":"reviewed","score":100,"matches":[{"id":"c1","state":"demonstrated","quote":"Built Python APIs for an order service.","source":"p1.1"},{"id":"c2","state":"demonstrated","quote":"Optimized PostgreSQL queries by adding indexes.","source":"p1.2"},{"id":"c3","state":"demonstrated","quote":"Deployed the order service with Docker.","source":"p1.3"}],"question":"Can you walk me through an example of Python API development and the result?"},{"index":1,"status":"reviewed","score":60,"matches":[{"id":"c1","state":"demonstrated","quote":"Built Python APIs for the billing team.","source":"b1"},{"id":"c2","state":"mentioned","quote":"Skills: PostgreSQL query optimization.","source":"b2"},{"id":"c3","state":"unknown","quote":null,"source":null}],"question":"Can you walk me through an example of PostgreSQL query optimization and the result?"},{"index":2,"status":"reviewed","score":20,"matches":[{"id":"c1","state":"unknown","quote":null,"source":null},{"id":"c2","state":"unknown","quote":null,"source":null},{"id":"c3","state":"demonstrated","quote":"Deployed a metrics dashboard with Docker.","source":"l1"}],"question":"Can you walk me through an example of Python API development and the result?"},{"index":6,"status":"reviewed","score":0,"matches":[{"id":"c1","state":"unknown","quote":null,"source":null},{"id":"c2","state":"unknown","quote":null,"source":null},{"id":"c3","state":"unknown","quote":null,"source":null}],"question":"Can you walk me through an example of Python API development and the result?"},{"index":3,"status":"duplicate","duplicate_of":0},{"index":4,"status":"manual","reason":"no_text"},{"index":5,"status":"manual","reason":"content_review"}],"previews":[{"focus_id":"c1","order":[{"index":0,"score":100},{"index":1,"score":63},{"index":2,"score":25},{"index":6,"score":0}]},{"focus_id":"c2","order":[{"index":0,"score":100},{"index":1,"score":50},{"index":2,"score":25},{"index":6,"score":0}]},{"focus_id":"c3","order":[{"index":0,"score":100},{"index":2,"score":50},{"index":1,"score":38},{"index":6,"score":0}]}]}
+</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const sample=JSON.parse(el("example").textContent);
+const reviewed=sample.results.filter(r=>r.status==="reviewed");
+const labels={c1:"Python APIs",c2:"PostgreSQL",c3:"Docker"};
+const phrases={c1:"Python API development",c2:"PostgreSQL query optimization",c3:"Docker deployments"};
+const kinds={demonstrated:"Demonstrated",mentioned:"Mentioned",unknown:"Unclear"};
+const locators={"p1.1":"PDF · Page 1, line 1","p1.2":"PDF · Page 1, line 2","p1.3":"PDF · Page 1, line 3",b1:"DOCX · Block 1",b2:"DOCX · Block 2",l1:"TXT · Line 1"};
+let focusId="c2", preview=false;
+function add(parent,tag,text,cls) {
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ node.textContent=text;parent.append(node);return node;
+}
+function render(){
+ document.querySelector(".sheet").classList.toggle("preview",preview);
+ document.querySelectorAll("[data-id]").forEach(b=>{
+  b.setAttribute("aria-pressed",String(b.dataset.id===focusId));
+  b.querySelector("small").textContent=(preview?b.dataset.id===focusId:b.dataset.id!=="c3")?"Required":"Preferred";
+ });
+ el("mode").textContent=preview?"Return to approved order":"Preview "+labels[focusId]+" as sole requirement";
+ el("mode").setAttribute("aria-pressed",String(preview));
+ const order=preview?sample.previews.find(p=>p.focus_id===focusId).order:reviewed;
+ const change=preview&&focusId==="c3";
+ el("note").textContent=preview?"Preview only. "+labels[focusId]+" is required. Both other skills are preferred. "+(change?"Applicant 03 moves ahead of 02.":"The order stays the same."):"Approved order. "+phrases[focusId]+" is "+(focusId==="c3"?"preferred.":"required.");
+ el("rank").textContent=preview?"Order change":"Order";
+ el("score").textContent=preview?"Coverage change":"Coverage";
+ el("source").textContent=phrases[focusId];
+ el("rows").replaceChildren();
+ order.forEach((item,i)=>{
+  const old=reviewed.findIndex(r=>r.index===item.index),person=reviewed[old],m=person.matches.find(x=>x.id===focusId);
+  const row=add(el("rows"),"tr","");row.dataset.index=item.index;
+  const rank=add(row,"td","","rank");
+  if(preview)add(rank,"span","#"+(old+1),"previous");
+  add(rank,"span","#"+(i+1),i<old?"up":i>old?"down":"");
+  const who=add(row,"td","","who");
+  add(who,"strong","Applicant "+String(item.index+1).padStart(2,"0"));
+  const required=person.matches.filter(x=>preview?x.id===focusId:x.id!=="c3");
+  add(who,"small",required.filter(x=>x.state==="demonstrated").length+" of "+required.length+" required shown");
+  const score=add(row,"td","","coverage");
+  if(preview)add(score,"span",person.score+"%","previous");
+  add(score,"span",item.score+"%",item.score>person.score?"up":item.score<person.score?"down":"");
+  add(add(row,"td","","kind"),"span",kinds[m.state],"label "+m.state);
+  const quote=add(row,"td","","quote");
+  if(m.quote){
+   const start=m.quote.indexOf(labels[focusId]);
+   if(start<0)quote.textContent=m.quote;
+   else{quote.append(m.quote.slice(0,start));add(quote,"mark",labels[focusId]);quote.append(m.quote.slice(start+labels[focusId].length));}
+   add(quote,"small",locators[m.source]);
+  }else add(quote,"em","No supporting passage found.");
+ });
+ el("explanation").textContent=change?"Applicant 03 has a Docker deployment example. Its weight doubles while the two other weights halve. Only the priorities changed.":"Coverage uses all three skills. Required skills count twice. A mention earns half credit. Unclear means the resume doesn’t establish the claim.";
+}
+document.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>{focusId=b.dataset.id;preview=false;render()}));
+el("mode").addEventListener("click",()=>{preview=!preview;render()});
+el("reset").addEventListener("click",()=>{focusId="c2";preview=false;el("issues").open=false;render()});
+render();
+</script>
+</body></html>
