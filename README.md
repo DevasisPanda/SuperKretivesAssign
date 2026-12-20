@@ -17,7 +17,7 @@ Python 3.11+, Windows PowerShell:
 ```powershell
 python -m venv .venv
 & .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Enter your Gemini key in the ignored `.env` file. Configure the text-generation and embedding models there. Start the server:
@@ -42,7 +42,41 @@ The HTTP commands above expect fixture mode. Add `--allow-live` for a live provi
 
 ## Deploy to Render
 
-Push the source to an original GitHub repository and create a Render Blueprint from `render.yaml` or a Python web service using the same settings. Set `GEMINI_API_KEY` in Render's environment dashboard. Wait for `/api/health` to return status ok and mode live, then run the sample and verify the deployment before sharing the URL.
+### Blueprint (recommended)
+
+1. Open the [Render dashboard](https://dashboard.render.com/), choose **New > Blueprint**, and connect the [SuperKretivesAssign repository](https://github.com/DevasisPanda/SuperKretivesAssign).
+2. Select the `main` branch and the root `render.yaml` file. It configures one free Python web service with automatic deployments.
+3. Enter your Gemini API key when Render prompts for `GEMINI_API_KEY`, then deploy. If you are syncing an existing Blueprint, add the key in the web service's Environment settings.
+4. Wait for deployment to complete and open the assigned HTTPS URL. Visit `/api/health` and confirm it returns `{"status":"ok","mode":"live","contract":1}`. Then complete the sample workflow to verify both Gemini endpoints.
+
+### Manual web service settings
+
+Use these values if you prefer **New > Web Service**.
+
+| Setting | Value |
+|---|---|
+| Branch | `main` |
+| Root Directory | Repository root (leave blank) |
+| Runtime | Python 3 |
+| Instance | Free |
+| Build Command | `python -m pip install -r requirements.txt && python -m pip check && python verification.py` |
+| Start Command | `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log` |
+| Health Check Path | `/api/health` |
+
+Add the following environment variables in Render. The value of `PORT` is provided by Render.
+
+| Variable | Value |
+|---|---|
+| `PYTHON_VERSION` | `3.11.11` |
+| `APP_MODE` | `live` |
+| `AI_PROVIDER` | `gemini` |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` |
+| `GEMINI_API_KEY` | Your Gemini key (enter in Render) |
+
+If the health check returns 503, check the environment variables and redeploy. Health confirms configuration. A successful sample review confirms the live provider calls.
+
+Render's free service can take about a minute to wake after 15 minutes of inactivity. Open it before the judging session and verify a sample review again. See the [Render free service limitations](https://render.com/docs/free).
 
 ## Architecture and security
 
